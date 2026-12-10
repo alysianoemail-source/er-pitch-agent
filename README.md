@@ -14,7 +14,7 @@ cp -r skills/er-pitch ~/.claude/skills/er-pitch
 ER 一下 跨境三方支付
 ```
 
-金融数据走 iFinD MCP，PDF 解析需要 MinerU token。凭证只放本地环境变量或 `.mineru_token`，不要提交到仓库。
+金融数据走 iFinD MCP，PDF 解析需要 MinerU token。大家使用时可以让Agent帮忙配置下。iFind可以用其他数据源替代，MinerU非必须。
 
 ---
 
