@@ -1,0 +1,776 @@
+<title>ER Pitch Agent</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #e7e2d4;
+    --paper-2: #ddd7c7;
+    --ink: #101d26;
+    --slate: #5c6a70;
+    --line: #c8c1b0;
+    --red: #b23a2e;
+    --teal: #1f6f6a;
+    --cover-bg: #101d26;
+    --cover-fg: #e7e2d4;
+    --cover-muted: #93a4ab;
+    --display: "Instrument Serif", "Noto Serif SC", "Songti SC", serif;
+    --sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0f171d;
+      --paper-2: #16222b;
+      --ink: #e8e2d4;
+      --slate: #9aa5aa;
+      --line: #2b3942;
+      --red: #e06a58;
+      --teal: #5fc0b5;
+      --cover-bg: #16222b;
+      --cover-fg: #e8e2d4;
+      --cover-muted: #9aa5aa;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #0f171d;
+    --paper-2: #16222b;
+    --ink: #e8e2d4;
+    --slate: #9aa5aa;
+    --line: #2b3942;
+    --red: #e06a58;
+    --teal: #5fc0b5;
+    --cover-bg: #16222b;
+    --cover-fg: #e8e2d4;
+    --cover-muted: #9aa5aa;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16.5px;
+    line-height: 1.75;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  a { color: var(--ink); text-decoration-color: var(--red); text-underline-offset: 3px; }
+  a:hover { color: var(--red); }
+  a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+
+  .page { max-width: 1180px; margin: 0 auto; }
+
+  .cover {
+    position: relative;
+    background: var(--cover-bg);
+    color: var(--cover-fg);
+    padding: 48px 46px 42px 58px;
+    margin-top: 22px;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background: var(--red);
+  }
+  .kicker {
+    margin: 0 0 30px;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--cover-muted);
+  }
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(58px, 9.5vw, 104px);
+    line-height: .92;
+    letter-spacing: -.02em;
+    font-weight: 400;
+    margin: 0 0 20px;
+    color: var(--cover-fg);
+    max-width: 9ch;
+  }
+  .dek {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--cover-fg);
+    max-width: 36ch;
+  }
+  .file-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    border-top: 1px solid rgba(231, 226, 212, .22);
+    padding-top: 16px;
+    margin-top: 38px;
+    max-width: 680px;
+  }
+  .file-meta span {
+    display: block;
+    font-size: 12px;
+    color: var(--cover-muted);
+    margin-bottom: 2px;
+  }
+  .file-meta b {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--cover-fg);
+  }
+  .stamp {
+    position: absolute;
+    right: 34px;
+    top: 36px;
+    border: 2px solid var(--red);
+    color: var(--red);
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.35;
+    text-align: center;
+    transform: rotate(-4deg);
+    opacity: .9;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 146px minmax(0, 1fr);
+    gap: 48px;
+    padding: 46px 0 84px;
+  }
+  .layout > * { min-width: 0; }
+
+  .rail {
+    position: sticky;
+    top: 30px;
+    align-self: start;
+    border-left: 1px solid var(--line);
+    padding-left: 16px;
+  }
+  .rail a {
+    display: block;
+    font-size: 13.5px;
+    color: var(--slate);
+    text-decoration: none;
+    padding: 4px 0;
+  }
+  .rail a:hover { color: var(--red); }
+  .rail-note {
+    margin: 24px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--slate);
+  }
+
+  section { padding-bottom: 54px; }
+  h2 {
+    font-family: var(--display);
+    font-size: clamp(32px, 4vw, 44px);
+    line-height: 1.1;
+    font-weight: 400;
+    margin: 0 0 16px;
+  }
+  h2::before {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 3px;
+    background: var(--red);
+    margin-bottom: 16px;
+  }
+  h3 {
+    font-family: var(--sans);
+    font-size: 16.5px;
+    font-weight: 600;
+    margin: 30px 0 8px;
+  }
+  p { margin: 0 0 16px; max-width: 66ch; }
+  ul, ol { margin: 0 0 18px; padding-left: 1.3em; max-width: 66ch; }
+  li { margin: 5px 0; }
+  strong { font-weight: 600; }
+  .lead { font-size: 18px; line-height: 1.75; max-width: 64ch; margin-bottom: 22px; }
+
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    position: relative;
+    padding-top: 24px;
+    margin: 26px 0 12px;
+  }
+  .pipeline::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 8px;
+    height: 1px;
+    background: var(--red);
+  }
+  .stage { position: relative; padding-right: 14px; min-width: 0; }
+  .stage::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -20px;
+    width: 8px;
+    height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+  }
+  .stage-k {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--red);
+    letter-spacing: .08em;
+  }
+  .stage b {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 3px 0 4px;
+  }
+  .stage p {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--slate);
+    word-break: break-word;
+  }
+
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 28px;
+    margin: 16px 0 24px;
+  }
+  .tool { border-top: 1px solid var(--line); padding-top: 9px; }
+  .tool b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .tool p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--slate); }
+
+  .layers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 34px;
+    margin: 16px 0 24px;
+  }
+  .layer { border-top: 1px solid var(--line); padding-top: 8px; }
+  .layer-k {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--red);
+    letter-spacing: .08em;
+  }
+  .layer b {
+    display: block;
+    font-family: var(--display);
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 400;
+    margin: 2px 0 3px;
+  }
+  .layer p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--slate); }
+
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin: 22px 0; }
+  .cols h3 { margin-top: 0; }
+  .cols p { margin-bottom: 0; }
+
+  .quote {
+    margin: 24px 0 26px;
+    padding: 4px 0 4px 20px;
+    border-left: 3px solid var(--red);
+    font-family: var(--display);
+    font-size: clamp(23px, 3vw, 30px);
+    line-height: 1.4;
+    max-width: 30ch;
+  }
+  .quote p { margin: 0; max-width: none; }
+
+  .note {
+    margin: 22px 0;
+    padding-left: 16px;
+    border-left: 2px solid var(--line);
+    color: var(--slate);
+    font-size: 14.5px;
+  }
+  .note p { margin: 0; max-width: 64ch; }
+
+  .chart { display: block; width: 100%; height: auto; margin: 16px 0 4px; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; opacity: .65; }
+  .chart .diag { stroke: var(--slate); stroke-width: 1; stroke-dasharray: 5 6; opacity: .7; }
+  .chart .axis { stroke: var(--ink); stroke-width: 1.2; }
+  .chart .pt-red { fill: var(--red); }
+  .chart .pt-teal { fill: var(--teal); }
+  .chart .ring { fill: none; stroke: var(--red); stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .chart .lbl { fill: var(--ink); font-family: var(--sans); font-size: 13px; }
+  .chart .val { fill: var(--slate); font-family: var(--sans); font-size: 11.5px; }
+  .chart .tick { fill: var(--slate); font-family: var(--mono); font-size: 9.5px; }
+  .chart .note-red { fill: var(--red); font-family: var(--sans); font-size: 12px; }
+
+  .band { display: block; width: 100%; height: auto; margin: 16px 0 4px; }
+  .band .axis { stroke: var(--ink); stroke-width: 1.2; }
+  .band .tick { stroke: var(--line); stroke-width: 1; }
+  .band .marker { fill: var(--red); }
+  .band .marker-teal { fill: var(--teal); }
+  .band .lbl { fill: var(--ink); font-family: var(--sans); font-size: 12.5px; }
+  .band .val { fill: var(--slate); font-family: var(--mono); font-size: 9.5px; }
+  .band .range { stroke: var(--red); stroke-width: 1; }
+
+  .caption { font-size: 13.5px; line-height: 1.6; color: var(--slate); margin: 0 0 26px; max-width: 66ch; }
+
+  .caught {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 34px;
+    margin: 12px 0 22px;
+  }
+  .caught > div { border-top: 1px solid var(--line); padding-top: 9px; }
+  .caught b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .caught p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--slate); }
+
+  .table-wrap { overflow-x: auto; margin: 14px 0 22px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 14px; }
+  th { text-align: left; font-family: var(--sans); font-size: 12px; color: var(--slate); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .report { margin-top: 16px; }
+  .report summary { cursor: pointer; font-weight: 600; padding: 12px 0; border-top: 1px solid var(--line); }
+  .report summary::marker { color: var(--red); }
+  .report-body { padding-top: 4px; }
+  .report-body h3 { font-family: var(--display); font-size: 26px; font-weight: 400; line-height: 1.2; margin: 0 0 12px; }
+  .report-body h4 { font-family: var(--display); font-size: 21px; font-weight: 400; line-height: 1.25; margin: 26px 0 8px; }
+  .report-body h5 { font-size: 16px; font-weight: 600; margin: 20px 0 6px; }
+  .report-body h6 { font-size: 14px; font-weight: 600; margin: 16px 0 4px; color: var(--slate); }
+  .report-body p, .report-body li { font-size: 14.5px; line-height: 1.7; }
+  .report-body blockquote { border-left: 3px solid var(--red); padding-left: 14px; margin: 14px 0; color: var(--slate); }
+
+
+  .points {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 34px;
+    margin: 18px 0 24px;
+  }
+  .points > div { border-top: 1px solid var(--line); padding-top: 9px; }
+  .points b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .points p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--slate); }
+
+  .roles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 28px;
+    margin: 18px 0 24px;
+  }
+  .roles > div { border-top: 1px solid var(--line); padding-top: 9px; }
+  .roles b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .roles p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--slate); }
+
+  .rp {
+    border-left: 2px solid var(--red);
+    padding-left: 18px;
+    margin: 18px 0 24px;
+  }
+  .rp-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 8px; }
+  .rp-head span { font-family: var(--mono); font-size: 12px; color: var(--red); }
+  .rp-head b { font-family: var(--display); font-size: 22px; font-weight: 400; }
+  .rp dl { margin: 0; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 6px 14px; }
+  .rp dt { font-size: 13px; color: var(--slate); }
+  .rp dd { margin: 0; font-size: 14px; line-height: 1.6; }
+
+  .stack {
+    border-left: 2px solid var(--red);
+    padding-left: 18px;
+    margin: 18px 0 22px;
+  }
+  .stack > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .stack > div:last-child { border-bottom: 0; }
+  .stack b { font-family: var(--display); font-size: 20px; font-weight: 400; }
+  .stack span { font-size: 13.5px; color: var(--slate); }
+
+  code {
+    font-family: var(--mono);
+    font-size: .88em;
+    background: var(--paper-2);
+    padding: 1px 4px;
+  }
+  pre {
+    overflow-x: auto;
+    background: var(--cover-bg);
+    color: var(--cover-fg);
+    border-left: 3px solid var(--red);
+    padding: 16px 18px;
+    margin: 16px 0 22px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--slate);
+  }
+
+  @media (max-width: 900px) {
+    .cover { padding: 38px 28px 34px 40px; }
+    .stamp { right: 20px; top: 20px; }
+    .layout { grid-template-columns: 1fr; gap: 24px; padding-top: 30px; }
+    .rail {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 18px;
+      border-left: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 0 0 14px;
+    }
+    .rail-note { display: none; }
+    .pipeline { grid-template-columns: 1fr; padding-top: 0; padding-left: 24px; }
+    .pipeline::before { top: 0; bottom: 0; left: 8px; right: auto; width: 1px; height: auto; }
+    .stage { padding: 0 0 18px; }
+    .stage::before { top: 6px; left: -20px; }
+    .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cols { grid-template-columns: 1fr; gap: 18px; }
+  }
+
+  @media (max-width: 560px) {
+    .cover { padding: 30px 20px 28px 32px; margin-top: 12px; }
+    h1 { font-size: 54px; }
+    .dek { font-size: 18px; }
+    .file-meta { grid-template-columns: 1fr; gap: 12px; }
+    .stamp { position: static; display: inline-block; margin-top: 22px; transform: rotate(-3deg); }
+    .tools, .layers, .caught, .points, .roles { grid-template-columns: 1fr; }
+    .stack > div { flex-direction: column; gap: 2px; }
+    .rp dl { grid-template-columns: 1fr; gap: 2px; }
+    .rp dt { margin-top: 6px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+
+<div class="page">
+  <header class="cover">
+    <p class="kicker">Research system / 2026</p>
+    <h1>ER Pitch Agent</h1>
+    <p class="intro">目前支持行业研究、专题研究，正在拓展个股研究。Agent 在研究行业 whole picture、商业模式、有哪几类玩家、竞争态势、行业发展主线，以及各玩家当下主攻场景及优劣势等方面有不错的表现。如有缺漏或改进建议，请联系我~</p>
+    <div class="file-meta">
+      <div><span>Subject</span><b>Equity research agent</b></div>
+      <div><span>Status</span><b>Working draft</b></div>
+      <div><span>Evidence</span><b>Public sources</b></div>
+    </div>
+    <div class="stamp">WORKING<br>DRAFT</div>
+  </header>
+
+  <div class="layout">
+    <aside class="rail">
+      <a href="#orchestration">编排架构</a>
+      <a href="#method">研究方法</a>
+      <a href="#rp">RP 思维链</a>
+      <a href="#repo">仓库与运行</a>
+      <a href="#case">案例</a>
+      <p class="rail-note">三个角色，一条主线，一个完整案例。</p>
+    </aside>
+
+    <main>
+      <section id="orchestration">
+        <h2>编排架构</h2>
+        <p class="lead">研究员负责开题、取证、成稿和交付。技术审查员与基金经理作为独立子 Agent，各自读取指定材料并提交意见。研究员处理两路意见后交付终稿。</p>
+
+        <div class="pipeline" aria-label="研究流程">
+          <div class="stage"><span class="stage-k">01</span><b>范围确认</b><p>qa.md</p></div>
+          <div class="stage"><span class="stage-k">02</span><b>取证</b><p>evidence.md</p></div>
+          <div class="stage"><span class="stage-k">03</span><b>成稿</b><p>draft.md</p></div>
+          <div class="stage"><span class="stage-k">04</span><b>技术审查</b><p>audit.md</p></div>
+          <div class="stage"><span class="stage-k">05</span><b>基金经理</b><p>review.md</p></div>
+          <div class="stage"><span class="stage-k">06</span><b>交付</b><p>final.md</p></div>
+        </div>
+
+
+        <h3>工具</h3>
+        <p>前三个是外部工具，后三个是项目脚本。</p>
+        <div class="tools">
+          <div class="tool"><b>iFinD MCP</b><p>行情、市值、财务、估值、股东、事件、一致预期。</p></div>
+          <div class="tool"><b>WebSearch / WebFetch</b><p>公告、研报、政策、行业资料；官方站点拦抓时用 curl 直连。</p></div>
+          <div class="tool"><b>MinerU</b><p>PDF 解析；解析后用 arq 定位原文和表格。</p></div>
+          <div class="tool"><b>年报原文定位（arq.py）</b><p>解析后的年报有 1–2MB。按章节或关键词定位，取原文和表格，并返回字符位置，方便复核。</p></div>
+          <div class="tool"><b>RP 查询（research_points.py）</b><p>47 条从各类研究报告蒸馏的思维链；按需调用，每条含判断问题、研究链条、需查资料和建议来源。</p></div>
+          <div class="tool"><b>经营驱动模型（build_driver_model.py）</b><p>量 × 价 → 收入 → 毛利 → 利润 → 估值。</p></div>
+        </div>
+
+      </section>
+
+      <section id="method">
+        <h2>研究方法</h2>
+        <p class="lead">方法只有一条主线：股价在交易什么 → 市场共识 → 关键分歧 → 业务驱动 → 财务影响 → 盈利预测 → 估值 → 催化 → 风险。十层是这条线的展开。</p>
+
+        <div class="layers">
+          <div class="layer"><span class="layer-k">01</span><b>现价与市场认知</b><p>市场相信什么？付了多少钱？我们哪点不同意？</p></div>
+          <div class="layer"><span class="layer-k">02</span><b>行业与利润分配</b><p>需求能不能持续？利润留在哪个环节？谁有议价权？</p></div>
+          <div class="layer"><span class="layer-k">03</span><b>公司如何赚钱</b><p>卖什么、谁付费、为什么选它、优势是否进报表？</p></div>
+          <div class="layer"><span class="layer-k">04</span><b>经营驱动树</b><p>收入和成本由哪些变量决定？增长受什么约束？</p></div>
+          <div class="layer"><span class="layer-k">05</span><b>财务与盈利质量</b><p>经营变化怎么进利润和现金流？</p></div>
+          <div class="layer"><span class="layer-k">06</span><b>盈利预测</b><p>什么商业条件支持未来业绩？关键假设怎么推？</p></div>
+          <div class="layer"><span class="layer-k">07</span><b>估值</b><p>预测支持什么价值？现价隐含哪些条件？</p></div>
+          <div class="layer"><span class="layer-k">08</span><b>预期差</b><p>我和谁的预期不同？差多少？为什么？</p></div>
+          <div class="layer"><span class="layer-k">09</span><b>催化</b><p>持有期内什么新信息会改变预期？什么时候看到？</p></div>
+          <div class="layer"><span class="layer-k">10</span><b>风险与证伪</b><p>什么证据会推翻判断？影响哪些预测和估值？</p></div>
+        </div>
+
+        <h3>苏格拉底追问</h3>
+        <p>每节写完后，逐条回答：</p>
+        <ol>
+          <li><b>概念澄清</b>：本节的核心概念具体指什么？</li>
+          <li><b>前提审查</b>：这个判断成立需要哪些条件？哪条最不确定？</li>
+          <li><b>证据追问</b>：最硬的证据是什么？原件、数据库还是转引？有没有反证？</li>
+          <li><b>因果追问</b>：从证据到结论经过哪些环节？哪一步最弱？</li>
+          <li><b>反例检验</b>：有没有不符合的情况？适用到哪，不能推广到哪？</li>
+          <li><b>后果推演</b>：如果判断成立，对收入、利润、竞争或估值意味着什么？</li>
+        </ol>
+
+      </section>
+
+      <section id="rp">
+        <h2>RP 思维链</h2>
+        <p class="lead">RP 不是研究问题清单，是从各类研究报告里蒸馏出的推理链。每条 RP 包含判断问题、研究链条、需查资料和建议来源；研究员在开题或卡住时按需调用，用几条由研究员判断。</p>
+        <div class="rp">
+          <div class="rp-head"><span>RP012</span><b>竞争要素</b></div>
+          <dl>
+            <dt>判断问题</dt><dd>客户最终为什么选择 A 而不是 B？</dd>
+            <dt>研究链条</dt><dd>从产品、价格、渠道、品牌、生态、成本、服务拆解；用客户选择、份额、价格、留存验证。</dd>
+            <dt>需查资料</dt><dd>客户反馈、产品参数、价格、渠道覆盖、NPS/留存、市场份额。</dd>
+            <dt>建议来源</dt><dd>公司官网、竞品资料、渠道/客户调研、第三方数据。</dd>
+          </dl>
+        </div>
+      </section>
+      <section id="repo">
+        <h2>仓库与运行</h2>
+        <p class="lead">仓库里放技能包和一个完整案例。技能包可以直接复制到 Claude Code 的技能目录；案例保留从开题到最终稿的全部过程文件。</p>
+        <pre><code>.
+├── README.md
+├── skills/
+│   └── er-pitch/
+│       ├── SKILL.md
+│       ├── agents/
+│       ├── references/
+│       ├── scripts/
+│       └── tools/
+└── examples/
+    └── cross-border-payments/
+        ├── qa.md
+        ├── evidence.md
+        ├── section_qa.md
+        ├── draft.md
+        ├── audit.md
+        ├── review.md
+        └── final.md</code></pre>
+
+        <pre><code># 安装
+cp -r skills/er-pitch ~/.claude/skills/er-pitch
+
+# 使用
+ER 一下 跨境三方支付</code></pre>
+      </section>
+
+
+            <section id="case">
+        <h2>案例：跨境三方支付</h2>
+        <div class="report-body">
+<h3>跨境第三方支付行业研究｜四类资金流与第三方机构的机会</h3>
+<p>2026年12月10日 · 行业研究
+范围：B2B、C2B、B2C、C2C；第三方支付公司为主，银行作背景</p>
+<h4>〇 核心判断</h4>
+<p><strong>核心增量在中小企业 B2B；B2C 发放可以复用本地账户、换汇和付款能力，是同一套能力的延伸。大企业 B2B、平台电商收款和标准 C2C 汇款不是第三方的主增量。</strong></p>
+<ul>
+<li>收入池：中小企业 B2B 占金额 33%、占收费收入 41%；大企业 B2B 占金额 46%、只占收入 11%。钱在中小企业，不在金额最大的大企业。</li>
+<li>渗透率：非银在中小企业约 20%，个人 53%，大企业不足 5%。中小企业还有渗透空间；20% 能走到多少，取决于本地账户、换汇和付款能力。</li>
+<li>变现路径：行业 take rate 在降；费率下滑压低的是单位交易收入，总收入还取决于交易量。只做收款，收入增长更依赖交易量；把客户转成付款、账户、账务客户，才能提高单客收入、稳住利润。</li>
+</ul>
+<p><strong>这意味着：</strong> 平台电商入口由平台和收单机构控制，C2C 是规模和价格的生意，大企业 B2B 仍由银行主导；第三方的主战场是中小企业的账户关系。估值上的两端分化见第五节。</p>
+<h4>一 行业运作与规模｜金额在 B2B，收入在中小企业和低值高频</h4>
+<p>跨境支付先按付款人和收款人分四类：B2B 企业付企业、C2B 个人付企业、B2C 企业付个人、C2C 个人付个人。银行间批发资金流另计，2025 年约 164 万亿美元，不在这四类里（FXC）。</p>
+<p><strong>2025 年全球终端跨境支付：金额、收入与收费率</strong></p>
+<p>2025 年全球终端跨境支付约 44 万亿美元，分四类看：
+- B2B 大企业：金额 20.4 万亿美元（46%），收费收入 485 亿美元（11%），收费率 0.24%。
+- B2B 中小企业：金额 14.4 万亿美元（33%），收费收入 1,910 亿美元（41%），收费率 1.33%。
+- C2B 个人付企业：金额 4.9 万亿美元（11%），收费收入 1,053 亿美元（23%），收费率 2.15%。
+- B2C 企业付个人：金额 2.1 万亿美元（5%），收费收入 513 亿美元（11%），收费率 2.44%。
+- C2C 个人付个人：金额 2.1 万亿美元（5%），收费收入 645 亿美元（14%），收费率 3.07%。
+- 合计：金额 44 万亿美元，收费收入 4,606 亿美元，综合收费率 1.05%。</p>
+<p>以上为终端支付口径，不含 164 万亿美元批发；FXC 全流量口径下 B2B 占比不同，不能混用。金额分项四舍五入，合计按 44.0（原文约 44.3）；收入/金额为 FXC 计算。</p>
+<p>这组数据说明三件事：</p>
+<ol>
+<li><strong>大企业 B2B 是金额主体，不是收入主体。</strong> 20.4 万亿美元只对应 485 亿美元收入，收费率 0.24%。银行靠账户、授信、外汇和现金管理拿这段生意，第三方很难只靠支付切入。</li>
+<li><strong>中小企业 B2B 是收入主体。</strong> 14.4 万亿美元对应 1,910 亿美元收入，收费率 1.33%，是大企业的 5.6 倍。客户单价小、议价弱、需要本地账户和标准化服务，正好是第三方产品的空间。</li>
+<li><strong>C2C 和 C2B 的收入强度最高。</strong> C2C 收费率 3.07%，C2B 2.15%，但两者都面对高履约成本：C2C 要覆盖现金、本地钱包和小币种；C2B 要处理平台准入、拒付和本地支付方式。</li>
+</ol>
+<p>增长上，FXC 预计 2025–2033 年终端支付从 44 万亿增至 67.3 万亿美元，B2B 贡献约 70% 的金额增量，B2C 增速最快但只贡献约 13% 的增量（FXC）。所以“B2B 决定规模，B2C 决定增速，C2C 决定收费率”是这行业的基本结构。</p>
+<p>中国是其中一个高密度子集。艾瑞估计，2024 年中国出海商户通过第三方汇入境内的收款约 4,048 亿美元，其中出口电商约 2,825 亿美元、占 70%；前五家份额从 2022 年 64% 升到 2024 年 71%（艾瑞）。人民银行口径下，2024 年境内支付机构办理跨境人民币收付 1.81 万亿元，服务贸易约 4,577 亿元、占 25%（人民银行）。两个口径不同：艾瑞是第三方汇入境内的收款，人民银行是人民币双向收付，不能相加。</p>
+<h4>二 竞争格局｜四类资金流，四套竞争方式</h4>
+<p><strong>B2B 大企业：银行主导。</strong> 客户要的是账户、授信、外汇、现金管理一整套关系；第三方份额不足 5%（McKinsey）。第三方的位置是给银行或大企业做局部补充，例如本地账户、批量付款、ERP 对接，靠单点效率切入，靠关系留住。</p>
+<p><strong>B2B 中小企业：第三方的主战场。</strong> 非银份额约 20%，客户在本地账户覆盖、换汇成本、到账时间、批量付款和对账之间比较。代表玩家是 Airwallex、XTransfer、连连、万里汇、Payoneer。竞争要素不是“能不能收”，而是“能不能用同一个账户收、换、付、对账”。谁能让客户的货款留在账户里完成后续付款，谁就能把一次性收款变成经常性交易。</p>
+<p><strong>C2B：平台和收单机构控制入口。</strong> 个人在平台或独立站结账，谁接入结账页，谁就拿走收单和后续换汇。平台自营和指定伙伴是两种路径：亚马逊卖家钱包允许卖家直接用余额付供应商；Shopify Payments 中国内地邀请项目把货款发到经验证的万里汇账户（亚马逊/Shopify）。前者把付款留在平台，后者给指定伙伴带来增量。独立收单机构的空间在独立站、本地支付方式和拒付管理，不在平台内交易。</p>
+<p>平台和独立站的比例决定可及 TAM。艾瑞的出口电商 70% 含平台、独立站和 B2B 电商；Marketplace Pulse 估计独立站占中国 B2C 出口 2025Q4 的 25.6%、2026Q4 的 32.4%；和君全渠道口径独立站仅 7%；亚马逊中国卖家约占全球活跃卖家 50%，Temu/SHEIN/TikTok Shop/速卖通合计 GMV 约 25%（Marketplace Pulse/国信/国泰海通）。平台控制的 B2C 份额可能在 60–70%，但第三方收款还包含 B2B 和线下，平台自营/指定占 4,048 亿美元的比例没有官方披露。若平台锁定接近七成，中小企业 B2B 的可及 TAM 要下修，增量转向独立站、B2B 线下和新兴市场本地收款。</p>
+<p><strong>B2C：工资、承包人和创作者发放。</strong> 付款方是雇主、平台或创作者平台，收款方是个人。竞争要素是合规、批量发放、本地出款覆盖和失败处理。Deel 年收入超 10 亿美元、服务 35,000 多家企业客户（Deel）；Payoneer 收入超 10 亿美元、客户约 200 万（Payoneer/Nuvei）；Wise 的企业跨境量 705 亿美元、企业 take rate 0.39%（Wise FY26）。这段生意更像“软件 + 付款”，不是单纯收单。</p>
+<p><strong>C2C：汇款。</strong> Wise、Remitly、Western Union、银行和本地钱包竞争。世界银行 2025 年三季度全球汇款平均成本 6.36%，银行 14.99%，汇款运营商 4.72%，数字渠道 4.59%，现金 7.30%（World Bank RPW）。数字渠道和 MTO 已经比银行和现金便宜，竞争主要在数字渠道之间；标准线路的价格战很激烈，难送达的国家、现金领取、小币种和本地钱包仍有差异化空间。</p>
+<p>竞争还在整合。Nuvei 2026 年 6 月宣布以每股 7.40 美元、约 27.5 亿美元收购 Payoneer，股东 2026 年 9 月批准，预计 2027 年中完成（Payoneer/Nuvei）。这说明中小型支付公司靠单一区域或单一产品很难独立做大，规模和牌照在变得更重要。</p>
+<h4>三 商业模式与盈利质量｜收费率下行，利润看账户和付款</h4>
+<p>第三方跨境支付的收入有四块：</p>
+<ol>
+<li><strong>交易费</strong>：按笔或按金额收，随规模和客户议价下降。</li>
+<li><strong>换汇点差</strong>：按币种、金额和流动性定价，是跨境支付的主要利润来源之一。</li>
+<li><strong>账户与浮存收益</strong>：客户余额、卡消费、利息分成；对利率和资金停留敏感。</li>
+<li><strong>增值服务</strong>：虚拟卡、批量付款、薪资、ERP 对接、风控。</li>
+</ol>
+<p>把这几块拆开看，“收款”只是入口：收款是帮卖家收买家的钱；付款是帮卖家付供应商、广告、仓储和工资；账户是多币种余额、虚拟卡、资金归集；账务是审批、对账、ERP 对接；再往后是融资、理财和浮存。第三方每多接一层，客户切换成本更高、收入更经常，take rate 也更容易稳住。反过来，只做收款的公司，客户下一次还可能换，收入随费率一起下滑。</p>
+<p>四类资金流的收费率差异很大：大企业 B2B 0.24%、中小企业 B2B 1.33%、C2B 2.15%、B2C 2.44%、C2C 3.07%（FXC 计算）。收费率高不代表利润高，因为履约成本也高：本地出款、合规、外汇流动性、客户服务和实施人力都在里面。Wise 的跨境 take rate 0.52%，但净收入中约一半来自非跨境业务（卡、利息等）（Wise FY26）；连连的全球支付 take rate 约 0.23%，靠增值服务（+81.2%）和规模补（连连 2025 年报）；Airwallex 的 ARR/交易量约 0.38%，2025 年四季度才实现 EBITDA 转正（Airwallex 2025）。</p>
+<p>这带来两个判断：</p>
+<p><strong>第一，交易量增长和收入增长会脱钩。</strong> FXC 的数据已经显示，2022–2025 年四类综合收费率都在下降（FXC）。如果一家公司的交易量增长 30%、take rate 下降 10%，收入只增长约 17%；再扣掉履约成本，利润增长更慢。看这类公司，先看“收入/交易量”和“毛利/收入”，再看交易量。</p>
+<p><strong>第二，利润质量取决于客户是否把后续付款留在账户里。</strong> 只做一次收款，客户下次还可能换；能承接付款、审批、对账和薪资，才有经常性收入。Wise 的客户余额 390 亿美元、卡消费 436 亿美元（Wise FY26）；Airwallex 的 connected accounts 和 Yield 产品在扩张（Airwallex 2025）；Deel 把发薪、合规和付款绑在一起（Deel）。这些都是在把“支付”变成“账户关系”。</p>
+<p>浮存收益是双刃剑。Wise FY2026 客户余额利息收入 8.06 亿美元、利息支出 1.97 亿美元，净 6.09 亿美元；加公司投资利息 0.63 亿，合计 6.72 亿，占净收入 25.03 亿的 26.9%。25bp 利率变动约影响 0.4 亿美元/年；100–150bp 约 1.6–2.4 亿美元，占净收入 6–10%，但 1% 以上利息按 20% Wise / 80% 客户分成，PBT 影响更小（Wise FY26）。Airwallex 的 Yield AUM 约 10 亿美元，浮存不是主要利润；连连客户资金未披露，规模应更小。看盈利质量时，把支付、换汇、浮存分开；浮存主要是 Wise 单票的问题，不是全行业系统性风险。</p>
+<h4>四 行业展望｜一年看中小企业，两三年看 B2C 和支付互联</h4>
+<p><strong>未来一年（2026–2027）：</strong></p>
+<ul>
+<li>中小企业 B2B 仍是第三方最确定的增量。非银份额从 20% 往上走，靠本地账户、换汇和付款一体化。</li>
+<li>C2B 平台电商的入口继续向平台和收单机构集中；独立收单机构在独立站和本地支付方式上找空间。</li>
+<li>C2C 标准线路的价格压力持续；数字渠道对现金和银行的替代继续，但难送达线路仍有溢价。</li>
+<li>监管和牌照：外汇局 2026 年 11 月征求意见，拟扩大支付机构服务市场采购贸易和外贸综合服务（外汇局）；正式落地会打开一部分中国外贸收款增量。</li>
+</ul>
+<p><strong>未来两至三年（2027–2029）：</strong></p>
+<ul>
+<li>B2C 工资、承包人和创作者发放增长快于行业平均。FXC 预计 B2C 增速最快（FXC）；第三方市场研究估计跨境承包人付款从 2025 年 98 亿美元增至 2034 年 247 亿美元，CAGR 10.8%（Dataintelo/TBRC，口径为平台/服务收入，仅作方向）。</li>
+<li>支付互联降低标准线路的成本。欧元区 TIPS 与印度 UPI 计划 2027 年上半年试点；新加坡 SGQR+ 计划 2027 年有限落地、2028 年扩围（FSB/ECB/MAS/Airwallex 2025）。标准线路更便宜，差异化转向难送达市场、本地钱包、合规和账务集成。</li>
+<li>稳定币和新型结算轨道是变量。BIS 提醒要把兑换、出入金、流动性和合规成本算进全链路（BIS）；稳定币在部分走廊更便宜，但在另一些走廊并不占优。它会压低价差，也会带来新的合规和流动性风险。</li>
+<li>整合继续。Payoneer/Nuvei 是样本；有牌照、有本地网络、有企业客户的公司更容易被并购或合并。</li>
+</ul>
+<p><strong>情景与第三方影响</strong></p>
+<ul>
+<li>下行情景：全球贸易增速放缓，平台自营扩大，价格战。第三方收入中低增长；收费率降幅大于成本降幅，利润承压。</li>
+<li>基准情景：中小企业渗透继续，B2C 发放增长，C2C 价格战。第三方收入中高增长；收入增长快于成本，利润率持平或小幅改善。</li>
+<li>上行情景：中小企业加速渗透，B2C/创作者发放放量，支付互联降本。第三方收入高增长；规模效应和增值服务带动利润率上行。</li>
+</ul>
+<h4>五 参与者影响｜谁能把收款变成账户</h4>
+<p><strong>连连数字</strong>：中国出海 SME 的主力之一。2025 年全球支付 TPV 4,524 亿元、收入 10.45 亿元，66 项牌照，累计客户 1,040 万（连连 2025 年报）。优势是中国合规、本地账户和电商场景；挑战是 take rate 低（约 0.23%），需要靠增值服务和规模提升利润。</p>
+<p><strong>Airwallex</strong>：全球 SME 的多产品平台。ARR 超 10 亿美元、年化交易量超 2,660 亿美元、客户 20 万+、80 项牌照，2025 年四季度 EBITDA 转正（Airwallex 2025）。优势是产品广、全球牌照和本地账户；挑战是与银行、平台和本地收单机构的正面竞争，以及持续投入。</p>
+<p><strong>万里汇 / PingPong / XTransfer</strong>：中国出海收款的另外三极。万里汇有平台合作和本地账户；PingPong 和 XTransfer 深耕外贸和电商收款。它们的产品差异在本地账户覆盖、换汇成本、平台准入和增值服务。公开财务有限，竞争结果要看客户留存和单客收入。</p>
+<p><strong>Payoneer</strong>：B2B/B2C 收付平台，收入超 10 亿美元、客户约 200 万、客户资金 79 亿美元（Payoneer/Nuvei）。被 Nuvei 收购后，规模和政策资源增强；挑战是整合和协同。</p>
+<p><strong>Wise</strong>：C2C/B2B 的低成本转账网络。跨境量 2,435 亿美元、客户 1,890 万、take rate 0.52%（Wise FY26）。优势是价格透明、到账快、全球覆盖；挑战是标准线路的价格战和银行/钱包的替代。</p>
+<p><strong>Deel</strong>：B2C 工资和承包人付款。年收入超 10 亿美元、35,000+ 企业客户（Deel）。优势是合规、发薪和付款一体化；挑战是各地劳动法和税务复杂度。</p>
+<p><strong>银行</strong>：大企业 B2B 的主力，也是中小企业的融资和外汇对手。银行在授信、外汇流动性和现金管理上有优势；第三方在本地账户、开户速度、产品体验和中小客户覆盖上有优势。两者既有竞争，也有合作（例如银行提供底层清算和流动性）。</p>
+<h5>谁能做好中小企业 B2B</h5>
+<p>中小企业 B2B 的胜负手不是“能不能收款”，而是“能不能用同一账户收、换、付、对账”。这拆成收入端和成本端。</p>
+<h6>先定义：什么算优势</h6>
+<p><strong>收入端优势</strong>：能带来更多客户、更高单客交易量或更多单客产品的本事。</p>
+<ul>
+<li><strong>客户基础</strong>：客户数量、客群大小和质量（SME 还是大企业）、客户粘性。客户数量是优势，但要看客群是否够大、是否容易服务；一万个小客户可能不如一千个高交易量客户。</li>
+<li><strong>产品广度</strong>：同一账户能否提供收款、换汇、付款、虚拟卡、账务；产品越多，单客收入越高、切换成本越高。</li>
+<li><strong>业务场景覆盖</strong>：是否覆盖 B2C 发薪、创作者、承包人等细分场景；覆盖越广，客户生命周期越长。Deel 的 B2C 发薪就是场景覆盖优势。</li>
+<li><strong>本地账户与平台准入</strong>：能否在目标市场开本地账户、接入平台/独立站；决定客户能不能用、用得顺不顺。</li>
+<li><strong>品牌与定价</strong>：客户信任、转换成本、能否收更高费率。</li>
+</ul>
+<p><strong>成本端优势</strong>：能降低单笔成本、换汇成本、合规成本或获客成本的本事。</p>
+<ul>
+<li><strong>牌照</strong>：本地牌照让公司直接接入本地清算，少一层代理行或合作方，到账更快、单笔成本更低、合规可控；牌照越多，能直接服务的市场越多。这是“为什么牌照是优势”的核心。</li>
+<li><strong>银行/本地清算网络</strong>：合作银行和本地清算伙伴越多，资金调拨路径越短，FX 流动性和本地出款成本越低。</li>
+<li><strong>规模</strong>：交易量越大，技术、合规、风控的固定成本越摊薄，单笔成本越低。</li>
+<li><strong>合规与运营效率</strong>：KYC/AML、税务、发薪合规越标准化，获客和履约成本越低。</li>
+<li><strong>管理效率</strong>：组织、销售、实施效率决定获客成本和客户留存。</li>
+</ul>
+<p>按这两组定义，再看各家公司：</p>
+<ul>
+<li>连连：收入端是中国出海 SME、1,040 万客户、电商场景；成本端是 66 项牌照、中国银行/清算网络、规模；品牌是中国跨境品牌；短板是全球覆盖、take rate 低。</li>
+<li>Airwallex：收入端是全球 SME、20 万客户、产品广；成本端是 80+ 牌照、全球本地账户、技术平台；品牌是全球 SME 品牌；短板是与银行/平台正面竞争，仍在投入。</li>
+<li>Wise：收入端是 1,890 万客户、C2C/B2B 转账；成本端是低成本直连、规模；品牌是信任、价格透明；短板是 SME B2B 产品深度、本地账户。</li>
+<li>Payoneer：收入端是 200 万客户、B2B/B2C 收付网络；成本端是规模、payout 网络；品牌是平台卖家品牌；短板是 Nuvei 整合。</li>
+<li>万里汇/PingPong/XTransfer：收入端是中国出海、平台/独立站准入；成本端是中国银行伙伴、本地账户；品牌是中国卖家口碑；短板是全球覆盖、私人公司数据少。</li>
+<li>Deel：收入端是 35,000+ 企业客户、B2C 发薪；成本端是合规、软件、发薪网络；品牌是全球用工品牌；短板不是广义 B2B 支付网络。</li>
+</ul>
+<p>这组对比说明：没有一家在所有维度都强。连连和 Airwallex 赢在牌照和本地账户，Wise 赢在成本和透明，Payoneer 赢在收付网络，Deel 赢在合规和软件。中小企业 B2B 的竞争，最后会落在“谁的客户用得更深、谁的单笔成本更低”，而不是“谁的交易量更大”。</p>
+<h5>估值与清算倍数</h5>
+<p>用 PS 看这类公司，倍数是一条带，不是一个点：Payoneer 27.5 亿美元/10 亿美元收入=2.75x；连连市值约 26–29 亿港元、TTM 收入约 21 亿港元，PS 1.2–1.4x，扣掉约 20 亿港元净现金后 EV/Sales 仅 0.3–0.4x；Wise 约 5x；Airwallex 110 亿美元/13 亿美元 ARR=8.5x（Nuvei/Yahoo/Airwallex/Wise）。</p>
+<p>这条带对应四种定价：2–3x 是整合底价，1.2x 是低增长公开市场，5x 是优质成长，8.5x 是高增长私募。这里的“低端/高端”指估值倍数和预期，不是业务质量：低端是市场按“低增长、通道化”定价的公开公司；高端是市场按“高增长、交叉销售成功”定价的私募公司。交叉销售采用率，指现有客户在同一账户里使用更多产品（付款、换汇、虚拟卡、资金管理）的比例，可用单客产品数、单客收入、账户留存衡量。</p>
+<p>7 倍价差的本质，是市场对同一个问题的分歧：收款客户会不会把付款、薪资、对账留在同一个账户里。会，Airwallex 的 8.5x 不贵、连连的 1.2x 是错杀；不会，Airwallex 贵、连连只是合理。所以“结构性机会是否已被定价”要分资产看，不能给行业一个统一倍数。</p>
+<h4>六 验证与风险｜看份额、收费率和平台入口</h4>
+<p><strong>验证信号：</strong></p>
+<ol>
+<li>中小企业 B2B 的非银份额是否从 20% 继续上升（麦肯锡）。</li>
+<li>主要公司的 take rate：Wise 0.52%、连连 0.23%、Airwallex 0.38%；看降幅是否收窄。</li>
+<li>平台自营与指定伙伴的采用：亚马逊卖家钱包、Shopify/万里汇的实际使用和份额迁移（亚马逊/Shopify）。</li>
+<li>B2C 发放：Deel、Payoneer、Wise 的企业客户数和跨境量增速（Wise FY26/Payoneer/Nuvei/Deel）。</li>
+<li>C2C 成本：世界银行 RPW 的全球平均成本是否从 6.36% 继续下降，银行/现金与数字/MTO 的差距（World Bank RPW）。</li>
+<li>监管：外汇局正式文件、牌照发放、客户资金和稳定币规则（外汇局/BIS）。</li>
+</ol>
+<p><strong>证伪条件：</strong></p>
+<ul>
+<li>如果中小企业 B2B 的非银份额连续两年不升，说明第三方没有从银行手里拿到增量，核心判断要下调。</li>
+<li>如果主要公司的 take rate 降幅持续大于成本降幅，收入增长不能转化为利润，行业逻辑要从“成长”改成“规模但低利润”。</li>
+<li>如果平台从自营转向开放、或银行重新夺回中小企业，第三方的入口判断要修正。</li>
+<li>如果稳定币在主要走廊把成本压到接近零、且合规路径打通，传统第三方和银行的换汇收入会被压缩。</li>
+<li>如果监管收紧牌照、客户资金或跨境数据，行业增速和利润率都会下修。</li>
+</ul>
+<p><strong>风险：</strong></p>
+<p>价格战、平台自营、银行下沉、稳定币替代、牌照与合规、外汇和利率波动、客户集中、信用和欺诈。每一项都要落到具体收入或利润率，而不是泛泛而谈。</p>
+<p><strong>最该先补的数：交叉销售采用率。</strong> 收款客户是否把付款、薪资、对账留在同一账户，决定 take rate 下行有没有对冲，也决定 1.2x 到 8.5x 的估值带往哪边走。第二个缺口是平台/独立站/B2B 线下的拆分；第三个是连连增值服务 +81.2% 是否补贴换量。三项里，采用率最优先。</p>
+<h4>附录｜十问回答</h4>
+<h5>Q1 公开机构预计市场怎么增长</h5>
+<p>FXC 预计 2025–2033 年全球终端跨境支付从约 44 万亿美元增至 67.3 万亿美元，B2B 贡献约 70% 的金额增量；B2C 增速最快，但只贡献约 13% 的增量（FXC）。这是具名机构预测，口径为终端支付，不含银行间批发。</p>
+<h5>Q2 这个行业有多大，竞争与利润分布在哪里</h5>
+<p>2025 年终端跨境支付约 44 万亿美元，B2B 占金额 79%、C2B 11%、B2C 5%、C2C 5%；收费收入分别为 52%、23%、11%、14%（FXC）。大企业 B2B 由银行主导，第三方份额不足 5%；中小企业 B2B 第三方约 20%；个人市场约 53%（McKinsey）。利润池在中小企业 B2B 和低值高频交易。</p>
+<h5>Q3 谁付费，为什么选择不同服务商</h5>
+<p>企业为收款、换汇、付款、账户和对账付费；个人为汇款手续费和汇率差价付费。大企业选银行，因为授信、外汇和现金管理是一整套关系；中小企业选第三方，因为本地账户、开户速度、产品体验和批量付款；平台选收单机构或自营，因为结账入口和费率控制。</p>
+<h5>Q4 交易量怎样传到经营表现</h5>
+<p>交易量先经过“客户是否把后续付款留在账户”这一层，才变成收入和利润。只做收款，take rate 低、客户易流失；承接付款、审批、对账和薪资，才有经常性收入。Wise、Airwallex、Deel 都在把支付变成账户关系（Wise FY26/Airwallex 2025/Deel）。最薄弱的一步是“客户实际使用后续付款”，目前只有产品可用性，缺少采用率。</p>
+<h5>Q5 支付盈利质量看什么</h5>
+<p>看四块收入的结构：交易费、换汇点差、账户/浮存收益、增值服务。交易费和换汇随规模降价；浮存收益对利率敏感；增值服务决定客户粘性。Wise 约一半净收入来自非跨境业务，连连靠增值服务补 take rate，Airwallex 靠多产品和牌照（Wise FY26/连连 2025 年报/Airwallex 2025）。利润质量取决于经常性收入和成本能否随规模下降。</p>
+<h5>Q6 未来一年和未来两至三年分别看什么</h5>
+<p>未来一年：中小企业 B2B 渗透、平台自营与指定伙伴的采用、C2C 价格战、外汇局正式文件。未来两至三年：B2C 工资/创作者发放放量、支付互联降低标准线路成本、稳定币和整合。B2C 增速最快但基数小；B2B 仍是金额主体（FXC/FSB/ECB/MAS/外汇局）。</p>
+<h5>Q7 哪类参与者相对受益</h5>
+<p>有本地收付网络、牌照、企业账务集成能力的第三方，最有机会把中小企业 B2B 和 B2C 发放做成经常性收入。具体看收入端（客户数、单客交易量、单客产品数）和成本端（牌照、银行/本地清算、规模、合规）；没有一家在全维度领先，胜负手是客户使用深度和单笔成本。银行在大企业 B2B 仍有优势；平台在 C2B 入口有控制力；C2C 靠规模和覆盖。Airwallex、连连、Wise、Deel、Payoneer 分别代表不同路径（Wise FY26、连连 2025 年报、Airwallex 2025、Payoneer/Nuvei、Deel）。</p>
+<h5>Q8 本报告和外部预期最大的区别是什么</h5>
+<p>外部叙事常把“跨境支付增长”直接等同于“第三方交易量增长”。本报告认为金额和收入不在同一个地方：大企业 B2B 金额最大但收费率最低，中小企业和低值高频才是收入池；第三方渗透率在个人市场已过半，在中小企业才 20%，在大企业不足 5%。因此增量在中小企业 B2B 和 B2C 发放，不在平台电商收款和标准 C2C 汇款（FXC/McKinsey）。估值上，行业不是同质资产：低端 1.2x 看是否错杀，高端 8.5x 看采用率，Wise 5x 基本公允（Nuvei/Yahoo/Airwallex/Wise）。</p>
+<h5>Q9 什么事件最早能验证判断</h5>
+<p>2027 年上半年欧元区 TIPS 与印度 UPI 试点、新加坡 SGQR+ 2027 年落地、Payoneer/Nuvei 并购在 2027 年中完成、外汇局正式文件、主要公司 2026 年报的 take rate 和中小企业客户数（FSB/ECB/MAS/外汇局/Payoneer/Nuvei）。</p>
+<h5>Q10 哪些反例会推翻判断</h5>
+<p>交叉销售采用率不升、账户留存下降；中小企业 B2B 非银份额连续两年不升；主要公司 take rate 降幅持续大于成本降幅；平台从自营转向开放或银行重新夺回中小企业；稳定币在主要走廊把成本压到接近零且合规打通；监管收紧牌照、客户资金或跨境数据。出现任一条，核心判断要修正。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>ER Pitch Agent · README preview</span>
+    <span>2026-12-10</span>
+  </footer>
+</div>
